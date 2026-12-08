@@ -6,7 +6,7 @@ Interfaz en React para [Workflow Engine](https://github.com/SnakeGuitar/workflow
 
 - Node.js 24
 - SDK de .NET 10 y Docker Desktop, para ejecutar el backend
-- El repositorio `workflow-engine` clonado junto a esta carpeta, en la rama `finish-engine`
+- El repositorio `workflow-engine` clonado junto a esta carpeta, en la rama `team-services`
 
 ## Ejecutar
 
