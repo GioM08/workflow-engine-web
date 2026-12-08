@@ -43,7 +43,7 @@ export function App() {
   return (
     <div className="app">
       <Sidebar user={user} page={page} compact={Boolean(id)} onSignOut={signOut} />
-      {page === "executions" ? <Executions />
+      {page === "executions" ? <Executions canEdit={canEdit} />
         : id ? <Editor key={route.visit} workflowId={id === "new" ? null : id} canEdit={canEdit} />
         : <Workflows canEdit={canEdit} />}
     </div>

@@ -46,9 +46,10 @@ h2 { font-size: 18px; line-height: 24px; font-weight: 600; }
 
 .status { padding: 3px 10px; border-radius: 12px; background: var(--canvas); color: var(--muted);
   font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; }
-.status.active { background: var(--primary-soft); color: var(--primary); }
-.status.inactive { background: var(--condition-soft); color: var(--condition-text); }
+.status.active, .status.running { background: var(--primary-soft); color: var(--primary); }
+.status.inactive, .status.waiting { background: var(--condition-soft); color: var(--condition-text); }
 .status.completed { background: var(--event-soft); color: var(--success); }
+.status.failed { background: var(--danger-soft); color: var(--danger); }
 
 .app { display: flex; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap; }

@@ -114,6 +114,9 @@ export function describe({ type, parameters, operation }: Pick<DiagramNode, "typ
 export const eventTypeOf = (diagram: Diagram) =>
   text(diagram.nodes.find(node => node.type === "Event")?.parameters.eventType) || "No event type";
 
+/** The name chosen by an Editor, or the event type when there is none. */
+export const titleOf = (diagram: Diagram) => diagram.name || eventTypeOf(diagram);
+
 /** Places the nodes reachable from the Event in columns, with "no" branches one lane below. */
 export function layoutRoute(diagram: Diagram) {
   const byId = new Map(diagram.nodes.map(node => [node.id, node]));
@@ -141,26 +144,3 @@ export function summaryOf(diagram: Diagram) {
   const list = layoutRoute(diagram).slice(1).map(({ node }) => words[node.operation ?? node.type] ?? node.type).join(", ");
   return list ? list[0].toUpperCase() + list.slice(1) : "No steps yet";
 }
-
-/** The example from the assignment: remind users who did not activate their account. */
-export const example: Diagram = {
-  nodes: [
-    { id: "signup", type: "Event", position: { x: 0, y: 0 }, parameters: { eventType: "user.registered" } },
-    { id: "wait", type: "Timer", position: { x: 0, y: 112 }, parameters: { durationSeconds: 7200 } },
-    { id: "check", type: "Action", position: { x: 0, y: 224 }, operation: "Call webhook",
-      parameters: { url: "https://example.com/account-status", body: "{\"userId\": \"{event.userId}\"}" } },
-    { id: "is_active", type: "Condition", position: { x: 0, y: 336 },
-      parameters: { path: "nodes.check.response.active", operator: "=", value: true } },
-    { id: "remind", type: "Action", position: { x: 172, y: 460 }, operation: "Send email",
-      parameters: { recipient: "{event.email}", subject: "Activate your account", body: "Your account is still waiting for activation." } },
-    { id: "support", type: "Action", position: { x: 172, y: 572 }, operation: "Send SMS",
-      parameters: { phone: "+1 555 0100", text: "{event.email} has not activated their account" } },
-  ],
-  edges: [
-    { source: "signup", target: "wait" },
-    { source: "wait", target: "check" },
-    { source: "check", target: "is_active" },
-    { source: "is_active", target: "remind", output: "no" },
-    { source: "remind", target: "support" },
-  ],
-};

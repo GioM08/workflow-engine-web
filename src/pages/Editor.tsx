@@ -8,7 +8,7 @@ import { Station, Status } from "../components/Icons";
 import { Properties } from "../components/Properties";
 import { StationNode } from "../components/StationNode";
 import { TrackEdge } from "../components/TrackEdge";
-import { eventTypeOf, example, idErrors, locate, newNode, toDiagram, toFlow, type FlowNode } from "../diagram";
+import { eventTypeOf, idErrors, locate, newNode, toDiagram, toFlow, type FlowNode } from "../diagram";
 import { replaceHash, setUnsaved } from "../router";
 import type { Diagram, NodeType, WorkflowState } from "../types";
 
@@ -22,7 +22,7 @@ const palette: [NodeType, string][] = [
 ];
 // Leaves room for the floating panels.
 const fit = { padding: { top: "30px", bottom: "30px", left: "290px", right: "360px" }, maxZoom: 1 } as const;
-const emptyDiagram = JSON.stringify({ nodes: [], edges: [] });
+const emptyDiagram = JSON.stringify({ nodes: [], edges: [], name: null });
 
 /** The part of a diagram that validation looks at: everything except positions. */
 const contentOf = (diagram: Diagram) =>
@@ -46,6 +46,7 @@ export function Editor(props: Props) {
 function Canvas({ workflowId, canEdit }: Props) {
   const flow = useReactFlow<FlowNode>();
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>([]);
+  const [name, setName] = useState("");
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [info, setInfo] = useState<{ id: string | null; state: WorkflowState; version: number }>(
     { id: workflowId, state: "Draft", version: 0 });
@@ -55,7 +56,7 @@ function Canvas({ workflowId, canEdit }: Props) {
   const [loading, setLoading] = useState(workflowId !== null);
   const [loadError, setLoadError] = useState("");
 
-  const diagram = useMemo(() => toDiagram(nodes, edges), [nodes, edges]);
+  const diagram = useMemo((): Diagram => ({ ...toDiagram(nodes, edges), name: name.trim() || null }), [nodes, edges, name]);
   const serialized = JSON.stringify(diagram);
   const content = contentOf(diagram);
   const unsaved = canEdit && !loading && serialized !== saved;
@@ -68,8 +69,9 @@ function Canvas({ workflowId, canEdit }: Props) {
     const converted = toFlow(next);
     setNodes(converted.nodes);
     setEdges(converted.edges);
+    setName(next.name ?? "");
     setTimeout(() => void flow.fitView(fit), 50);
-    return JSON.stringify(toDiagram(converted.nodes, converted.edges));
+    return JSON.stringify({ ...toDiagram(converted.nodes, converted.edges), name: next.name ?? null });
   }
 
   useEffect(() => {
@@ -187,7 +189,10 @@ function Canvas({ workflowId, canEdit }: Props) {
   return (
     <main className="editor">
       <header className="editor-bar">
-        <h1>{loading ? "Loading…" : info.id || nodes.length > 0 ? eventTypeOf(diagram) : "New workflow"}</h1>
+        <h1>{loading ? "Loading…" : canEdit
+          ? <input aria-label="Workflow name" maxLength={80} value={name} disabled={busy} onChange={event => setName(event.target.value)}
+              placeholder={nodes.length > 0 ? eventTypeOf(diagram) : "New workflow"} />
+          : name || eventTypeOf(diagram)}</h1>
         <Status value={info.state} />
         {!canEdit && <Status value="View only" />}
         <p>{[version, saveState].filter(Boolean).join(", ")}</p>
@@ -217,7 +222,10 @@ function Canvas({ workflowId, canEdit }: Props) {
           <Station type="Event" />
           <h2>Every route starts with an Event</h2>
           <p>Drag one here to begin.</p>
-          <button className="button" onClick={() => show(example)}>Use the activation reminder example</button>
+          <button className="button" disabled={busy} onClick={() => run("Could not open the example", async () => {
+            show(await api.getSample());
+            return null;
+          })}>Use the activation reminder example</button>
         </div>}
 
         {canEdit && <aside className="float palette">

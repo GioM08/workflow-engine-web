@@ -20,7 +20,11 @@ export function Sidebar({ user, page, compact, onSignOut }: Props) {
   return (
     <aside className={compact ? "sidebar compact" : "sidebar"}>
       <div className="brand"><Logo /><span>Workflow Engine</span></div>
-      <nav>{link("Workflows")}{link("Executions")}</nav>
+      <nav>{link("Workflows")}{link("Executions")}
+        {user.role === "Editor" && <a href="/simulator/" target="_blank" title="Simulator" aria-label="Simulator">
+          <Icon name="Simulator" /><span>Simulator</span>
+        </a>}
+      </nav>
       <div className="account">
         <div className="who"><strong>{user.username}</strong><small>Role: {user.role}</small></div>
         <button onClick={onSignOut} title="Sign out" aria-label="Sign out"><Icon name="SignOut" size={18} /><span>Sign out</span></button>

@@ -1,4 +1,4 @@
-import type { Diagram, User, Workflow } from "./types";
+import type { Diagram, Execution, ExecutionHistory, User, Workflow } from "./types";
 
 export class ApiError extends Error {
   constructor(public status: number, public errors: string[]) {
@@ -35,7 +35,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   if (errors.length === 0) {
     errors = [response.status === 403 ? "Your role cannot make this change."
-      : response.status === 404 ? "This workflow does not exist."
+      : response.status === 404 ? "This item does not exist."
       : response.status >= 500 ? "The server is not responding correctly. Check that the API is running."
       : `The request failed (${response.status}).`];
   }
@@ -53,6 +53,16 @@ export const api = {
   validate: (id: string) => request<{ errors: string[] }>("POST", `/workflows/${id}/validate`),
   activate: (id: string) => request<Workflow>("POST", `/workflows/${id}/activate`),
   deactivate: (id: string) => request<Workflow>("POST", `/workflows/${id}/deactivate`),
+  getSample: () => request<Diagram>("GET", "/samples/activation-reminder"),
+  listExecutions: (workflowId: string, state: string) => {
+    const query = new URLSearchParams();
+    if (workflowId) query.set("workflowId", workflowId);
+    if (state) query.set("state", state);
+    return request<Execution[]>("GET", `/executions?${query}`);
+  },
+  getExecution: (id: string) => request<ExecutionHistory>("GET", `/executions/${id}`),
+  sendTestEvent: (type: string, data: unknown) =>
+    request<{ id: string; executions: string[] }>("POST", "/events/test", { type, data }),
 };
 
 export const errorsOf = (error: unknown) => error instanceof ApiError ? error.errors : [String(error)];

@@ -3,7 +3,7 @@ import { api, errorsOf } from "../api";
 import { Status } from "../components/Icons";
 import { NetworkMap } from "../components/NetworkMap";
 import { RoutePreview } from "../components/RoutePreview";
-import { eventTypeOf, summaryOf } from "../diagram";
+import { summaryOf, titleOf } from "../diagram";
 import type { Workflow } from "../types";
 
 const filters = ["All", "Active", "Draft", "Inactive"] as const;
@@ -15,7 +15,7 @@ export function Workflows({ canEdit }: { canEdit: boolean }) {
 
   useEffect(() => {
     api.listWorkflows().then(list => setWorkflows(list.sort((a, b) =>
-      a.state.localeCompare(b.state) || eventTypeOf(a.diagram).localeCompare(eventTypeOf(b.diagram)))))
+      a.state.localeCompare(b.state) || titleOf(a.diagram).localeCompare(titleOf(b.diagram)))))
       .catch(failure => setError(errorsOf(failure)[0]));
   }, []);
 
@@ -23,7 +23,7 @@ export function Workflows({ canEdit }: { canEdit: boolean }) {
   const matching = (name: string) => all.filter(workflow => name === "All" || workflow.state === name);
   const active = matching("Active");
   const visible = matching(filter);
-  const repeated = (name: string) => all.filter(workflow => eventTypeOf(workflow.diagram) === name).length > 1;
+  const repeated = (name: string) => all.filter(workflow => titleOf(workflow.diagram) === name).length > 1;
 
   return (
     <main className="page">
@@ -52,7 +52,7 @@ export function Workflows({ canEdit }: { canEdit: boolean }) {
         </div>}
         <div className="cards">
           {visible.map(({ id, state, version, diagram }) => {
-            const name = eventTypeOf(diagram);
+            const name = titleOf(diagram);
             return (
               <a className="card" key={id} href={`#/workflows/${id}`}>
                 <RoutePreview diagram={diagram} state={state} />
