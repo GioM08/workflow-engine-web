@@ -1,12 +1,12 @@
 # Workflow Engine Web
 
-Interfaz en React para [Workflow Engine](https://github.com/SnakeGuitar/workflow-engine): inicio de sesión, lista de flujos, editor visual de nodos, historial de ejecuciones y eventos de prueba.
+Interfaz en React para [Workflow Engine](https://github.com/SnakeGuitar/workflow-engine): inicio de sesión, lista de flujos, editor visual de nodos, historial de ejecuciones, eventos de prueba y servicios conectados. Incluye los campos de las acciones Check zone y Create order.
 
 ## Requisitos
 
 - Node.js 24
 - SDK de .NET 10 y Docker Desktop, para ejecutar el backend
-- El repositorio `workflow-engine` clonado junto a esta carpeta, en la rama `finish-engine`
+- El repositorio `workflow-engine` clonado junto a esta carpeta, en la rama `main`
 
 ## Ejecutar
 
@@ -46,4 +46,4 @@ Estas cuentas son solo para desarrollo local.
 
 ## Despliegue
 
-El backend incluye una copia de esta interfaz en `src/web` y la sirve desde la misma dirección. Para publicarla en la Raspberry Pi, sigue `docs/es/deployment.md` de ese repositorio.
+El backend incluye una copia de esta interfaz en `src/web` y la sirve desde la misma dirección. Está publicada en https://workflowengine.dev (máquina virtual de Azure con un túnel de Cloudflare); para desplegarla en Azure o en una Raspberry Pi, sigue `docs/es/deployment.md` de ese repositorio.
